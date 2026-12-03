@@ -1,2 +1,8 @@
 #!/bin/sh
-ansible-playbook -i "localhost," -c local ansible_osx.yml --ask-become-pass
+# Runs the playbook. Any arguments are passed on to ansible-playbook, for example:
+#   bin/apply --start-at-task "Install VS Code extensions"
+set -e
+cd "$(dirname "$0")/.."
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+exec ansible-playbook -i "localhost," -c local ansible_osx.yml "$@"

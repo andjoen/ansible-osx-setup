@@ -1,6 +1,6 @@
 ---
 collections:
-  - name: https://github.com/ansible-collections/community.general.git
-    type: git
-    version: main
+  # 11.0.0 is the first version that accepts "+" in cask names (logi-options+)
+  - name: community.general
+    version: ">=11.0.0"
   - name: geerlingguy.mac

@@ -1,222 +1,266 @@
 ---
 - hosts: localhost
+
+  vars_prompt:
+    # Used for tasks that need sudo, including Homebrew casks that run a .pkg installer
+    - name: ansible_become_password
+      prompt: "Your macOS password (for sudo)"
+      private: true
+
+  # Homebrew isn't on the PATH of a fresh Mac until a new shell is opened,
+  # so put it there for every task.
+  environment:
+    PATH: "/opt/homebrew/bin:/opt/homebrew/sbin:{{ ansible_env.PATH }}"
+
+  vars:
+    home: "{{ ansible_env.HOME }}"
+    username: "{{ ansible_env.USER }}"
+
+    homebrew_taps:
+      - charmbracelet/tap
+
+    homebrew_casks:
+      - android-commandlinetools
+      - azure-cli
+      - battle-net
+      - brave-browser
+      - bruno
+      - citrix-workspace
+      - claude
+      - cyberduck
+      - discord
+      - docker-desktop
+      - figma
+      - font-source-code-pro
+      - ghostty
+      - gimp
+      - google-chrome
+      - handbrake-app
+      - lens
+      - logi-options+
+      - macpass
+      - microsoft-edge
+      - microsoft-office
+      - microsoft-teams
+      - ngrok
+      - notion
+      - obs
+      - obsidian
+      - ollama-app
+      - openvpn-connect
+      - poedit
+      - postman
+      - raycast
+      - sequel-ace
+      - signal
+      - spotify
+      - visual-studio-code
+      - vlc
+      - warp
+      - zap
+      - zen
+      - zoom
+
+    homebrew_formulae:
+      - charmbracelet/tap/freeze
+      - cloudflared
+      - coreutils
+      - direnv
+      - dnsmasq
+      - ffmpeg
+      - fzf
+      - gnu-time
+      - gnupg
+      - go
+      - helm
+      - htop
+      - imagemagick
+      - kubectx
+      - libzip
+      - mas
+      - mise
+      - neovim
+      - nmap
+      - ollama
+      - openconnect
+      - openjdk@17
+      - openvpn
+      - pnpm
+      - ripgrep
+      - subversion
+      - tmux
+      - tree
+      - trivy
+      - unbound
+      - unixodbc
+      - wget
+      - wireguard-tools
+      - yarn
+      - zsh
+
+    mas_apps:
+      - { id: 497799835, name: Xcode }
+      - { id: 441258766, name: Magnet }
+      - { id: 1291898086, name: Toggl Track }
+      - { id: 1295203466, name: Windows App (Microsoft Remote Desktop) }
+      - { id: 1451685025, name: WireGuard }
+
+    vscode_extensions:
+      - anthropic.claude-code
+      - astro-build.astro-vscode
+      - axetroy.vscode-whatchanged
+      - bmewburn.vscode-intelephense-client
+      - bradlc.vscode-tailwindcss
+      - continue.continue
+      - dbaeumer.vscode-eslint
+      - deque-systems.vscode-axe-linter
+      - docker.docker
+      - DotJoshJohnson.xml
+      - eamodio.gitlens
+      - EditorConfig.EditorConfig
+      - esbenp.prettier-vscode
+      - formulahendry.auto-close-tag
+      - github.vscode-github-actions
+      - golang.go
+      - graphql.vscode-graphql
+      - graphql.vscode-graphql-syntax
+      - kamikillerto.vscode-colorize
+      - mblode.twig-language-2
+      - mechatroner.rainbow-csv
+      - ms-azuretools.vscode-containers
+      - ms-azuretools.vscode-docker
+      - ms-python.debugpy
+      - ms-python.python
+      - ms-python.vscode-pylance
+      - ms-python.vscode-python-envs
+      - ms-vscode-remote.remote-containers
+      - ms-vscode.sublime-keybindings
+      - ms-vsliveshare.vsliveshare
+      - onecentlin.laravel-blade
+      - PKief.material-icon-theme
+      - rafamel.subtle-brackets
+      - redhat.vscode-xml
+      - redhat.vscode-yaml
+      - shanoor.vscode-nginx
+      - shufo.vscode-blade-formatter
+      - sleistner.vscode-fileutils
+      - svelte.svelte-vscode
+      - t3dotgg.vsc-material-theme-but-i-wont-sue-you
+      - vincaslt.highlight-matching-tag
+      - Vue.volar
+      - wordpresstoolbox.wordpress-toolbox
+      - xdebug.php-debug
+      - zhuangtongfa.material-theme
+
+    node_version: 24
+
+    npm_packages:
+      - pa11y
+      - pa11y-ci
+
   tasks:
-    - name: Install homebrew
-      include_role:
+    - name: Install Homebrew
+      ansible.builtin.include_role:
         name: geerlingguy.mac.homebrew
 
-    - name: Make sure homebrew bin is in path
+    - name: Make sure Homebrew's bin folder is in the system path
       ansible.builtin.lineinfile:
         path: /etc/paths
-        state: present
-        line: '/opt/homebrew/bin'
+        line: /opt/homebrew/bin
       become: true
-      become_user: root
 
-    - name: 'add custom homebrew repos'
+    - name: Add Homebrew taps
       community.general.homebrew_tap:
-        name: [
-          charmbracelet/tap,
-        ]
+        name: "{{ homebrew_taps }}"
 
-    - name: Install core packages via brew casks
+    - name: Install command line tools with Homebrew
+      community.general.homebrew:
+        name: "{{ homebrew_formulae }}"
+        state: present
+        update_homebrew: true
+
+    # One cask per loop item, so a single failing app doesn't stop the rest.
+    # Failures are listed at the end of the run.
+    - name: Install apps with Homebrew casks
       community.general.homebrew_cask:
         name: "{{ item }}"
-      ignore_errors: yes
-      with_items:
-        - android-commandlinetools
-        - battle-net
-        - brave-browser
-        - bruno
-        - chromedriver
-        - citrix-workspace
-        - claude
-        - cyberduck
-        - discord
-        - docker-desktop
-        - figma
-        - font-source-code-pro
-        - ghostty
-        - gimp
-        - google-chrome
-        - handbrake-app
-        - lens
-        - logitech-options
-        - macpass
-        - microsoft-edge
-        - microsoft-office
-        - microsoft-teams
-        - ngrok
-        - notion
-        - obs
-        - obsidian
-        - ollama-app
-        - openvpn-connect
-        - poedit
-        - postman
-        - raycast
-        - sequel-ace
-        - signal
-        - spotify
-        - visual-studio-code
-        - vlc
-        - warp
-        - zap
-        - zen
-        - zoom
-
-    - name: "Install homebrew packages"
-      community.general.homebrew:
-        name: [
-          'autoconf',
-          'automake',
-          'azure-cli',
-          'charmbracelet/tap/freeze',
-          'cloudflared',
-          'coreutils',
-          'curl',
-          'direnv',
-          'dnsmasq',
-          'ffmpeg',
-          'fzf',
-          'gnu-time',
-          'go',
-          'gpg',
-          'helm',
-          'htop',
-          'imagemagick',
-          'kubectx',
-          'libtool',
-          'libyaml',
-          'libzip',
-          'mas',
-          'mise',
-          'neovim',
-          'nmap',
-          'ollama',
-          'openconnect',
-          'openjdk@17',
-          'openssl@3',
-          'openvpn',
-          'pkg-config',
-          'pnpm',
-          'readline',
-          'ripgrep',
-          'subversion',
-          'tmux',
-          'tree',
-          'trivy',
-          'unbound',
-          'unixodbc',
-          'unzip',
-          'wget',
-          'wireguard-tools',
-          'xz',
-          'yarn',
-          'zlib',
-          'zsh',
-        ]
         state: present
-        update_homebrew: yes
+        accept_external_apps: true
+        sudo_password: "{{ ansible_become_password }}"
+      loop: "{{ homebrew_casks }}"
+      register: cask_results
+      ignore_errors: true
 
-    - name: "Install from Mac app store"
-      shell: mas install {{ item }}
-      with_items:
-        - 497799835 # xcode
-        - 441258766 # magnet
-        - 1291898086 # toggl
-        - 1295203466 # ms remote desktop
-        - 1451685025 # wireguard
-
-    - name: Get the path to ZSH
-      become: false
-      local_action: command which zsh
-      register: zsh_path
-
-    - name: "Ensure homebrew zsh is in allowed shells"
-      lineinfile:
-        path: /etc/shells
-        line: "{{ zsh_path.stdout }}"
+    # mas only installs apps this Apple ID has already downloaded or bought,
+    # and you must be signed in to the App Store app first.
+    - name: Install apps from the Mac App Store
+      ansible.builtin.command: /opt/homebrew/bin/mas install {{ item.id }}
+      loop: "{{ mas_apps }}"
+      loop_control:
+        label: "{{ item.name }}"
       become: true
+      register: mas_results
+      ignore_errors: true
 
-    - name: Install Oh My ZSH
-      shell: sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
+    - name: Accept the Xcode license
+      ansible.builtin.command: /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -license accept
       args:
-        creates: "/Users/{{ lookup('env', 'USER') }}/.oh-my-zsh"
+        removes: /Applications/Xcode.app
+      become: true
+      changed_when: false
 
-    - name: Set ZSH as the default shell
-      shell: chsh -s $(which zsh) {{ lookup('env', 'USER') }}
+    - name: Allow Homebrew zsh as a login shell
+      ansible.builtin.lineinfile:
+        path: /etc/shells
+        line: /opt/homebrew/bin/zsh
       become: true
 
-    - name: "Create a default ZSH configuration"
-      template:
+    - name: Install Oh My Zsh
+      ansible.builtin.shell: sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+      args:
+        creates: "{{ home }}/.oh-my-zsh"
+
+    - name: Make Homebrew zsh the default shell
+      ansible.builtin.command: chsh -s /opt/homebrew/bin/zsh {{ username }}
+      become: true
+      when: ansible_user_shell != '/opt/homebrew/bin/zsh'
+
+    - name: Create the zsh configuration
+      ansible.builtin.template:
         src: templates/.zshrc.j2
-        dest: /Users/{{ lookup('env', 'USER') }}/.zshrc
-        owner: "{{ lookup('env', 'USER') }}"
-        force: yes
+        dest: "{{ home }}/.zshrc"
+        owner: "{{ username }}"
+        force: true
 
-    - name: Create a default VSCode configuration
-      template:
+    - name: Create the VS Code settings folder
+      ansible.builtin.file:
+        path: "{{ home }}/Library/Application Support/Code/User"
+        state: directory
+
+    # Only written when settings.json doesn't exist yet, so changes made in VS Code are kept
+    - name: Create the default VS Code settings
+      ansible.builtin.template:
         src: templates/vscode-settings.json.j2
-        dest: /Users/{{ lookup('env', 'USER') }}/Library/Application Support/Code/User/settings.json
-        owner: "{{ lookup('env', 'USER') }}"
-        force: yes
+        dest: "{{ home }}/Library/Application Support/Code/User/settings.json"
+        owner: "{{ username }}"
+        force: false
 
-    # Add something which ensures path is set here
-    - name: Install VSCode extensions
-      shell: code --install-extension {{ item }}
-      with_items:
-        - anthropic.claude-code
-        - astro-build.astro-vscode
-        - axetroy.vscode-whatchanged
-        - bmewburn.vscode-intelephense-client
-        - bradlc.vscode-tailwindcss
-        - continue.continue
-        - dbaeumer.vscode-eslint
-        - deque-systems.vscode-axe-linter
-        - docker.docker
-        - DotJoshJohnson.xml
-        - eamodio.gitlens
-        - EditorConfig.EditorConfig
-        - esbenp.prettier-vscode
-        - formulahendry.auto-close-tag
-        - github.vscode-github-actions
-        - golang.go
-        - graphql.vscode-graphql
-        - graphql.vscode-graphql-syntax
-        - kamikillerto.vscode-colorize
-        - mblode.twig-language-2
-        - mechatroner.rainbow-csv
-        - ms-azuretools.vscode-containers
-        - ms-azuretools.vscode-docker
-        - ms-python.debugpy
-        - ms-python.python
-        - ms-python.vscode-pylance
-        - ms-python.vscode-python-envs
-        - ms-vscode-remote.remote-containers
-        - ms-vscode.sublime-keybindings
-        - ms-vsliveshare.vsliveshare
-        - onecentlin.laravel-blade
-        - PKief.material-icon-theme
-        - rafamel.subtle-brackets
-        - redhat.vscode-xml
-        - redhat.vscode-yaml
-        - shanoor.vscode-nginx
-        - shufo.vscode-blade-formatter
-        - sleistner.vscode-fileutils
-        - svelte.svelte-vscode
-        - t3dotgg.vsc-material-theme-but-i-wont-sue-you
-        - vincaslt.highlight-matching-tag
-        - Vue.volar
-        - wordpresstoolbox.wordpress-toolbox
-        - xdebug.php-debug
-        - zhuangtongfa.material-theme
+    - name: Install VS Code extensions
+      ansible.builtin.command: >-
+        code {{ vscode_extensions | map('regex_replace', '^', '--install-extension ') | join(' ') }}
 
-    - name: Install default node.js version
-      shell: mise use --global node@24
+    - name: Install Node.js with mise and make it the default
+      ansible.builtin.command: mise use --global node@{{ node_version }}
 
-    - name: Install global npm packages
-      shell: mise use --global npm:{{ item }}
-      with_items:
-        - pa11y
-        - pa11y-ci
+    - name: Install global npm packages with mise
+      ansible.builtin.command: >-
+        mise use --global {{ npm_packages | map('regex_replace', '^', 'npm:') | join(' ') }}
+
+    - name: List what failed to install
+      ansible.builtin.debug:
+        msg:
+          casks: "{{ cask_results.results | selectattr('failed', 'defined') | selectattr('failed') | map(attribute='item') | list }}"
+          app_store: "{{ mas_results.results | selectattr('failed', 'defined') | selectattr('failed') | map(attribute='item.name') | list }}"
+      when: >-
+        (cask_results.results | selectattr('failed', 'defined') | selectattr('failed') | list | length > 0) or
+        (mas_results.results | selectattr('failed', 'defined') | selectattr('failed') | list | length > 0)

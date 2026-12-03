@@ -2,28 +2,39 @@
 
 An Ansible playbook for setting up an Apple Silicon Mac from scratch. I also use it to record new software as I install it, so the playbook stays a list of what's on my Mac.
 
+## Before you start
+
+- **Sign in to the App Store app.** `mas` can only install apps when you're signed in, and only apps your Apple ID has already downloaded or bought.
+- **Expect it to take a while.** Xcode alone is several gigabytes.
+
 ## Getting started
 
-`bin/bootstrap` does the first-time setup:
+Clone this repository, then run `bin/bootstrap`. It does the first-time setup:
 
-1. Installs the Xcode command line tools and accepts the Xcode license
-2. Installs Rosetta
-3. Installs pip and Ansible
-4. Fetches the required Ansible collections and roles (`requirements.yml`)
-5. Runs the main playbook, `ansible_osx.yml`
+1. Installs Rosetta, which Intel-only apps such as Battle.net still need
+2. Installs Homebrew, which also installs the Xcode Command Line Tools
+3. Installs Ansible with Homebrew
+4. Installs the required Ansible collections (`requirements.yml`)
+5. Runs the playbook, `ansible_osx.yml`, through `bin/apply`
 
-After that, run `bin/apply` to apply the playbook again without the setup steps. Both scripts ask for your password, because some tasks need `sudo`.
+After that, run `bin/apply` to apply the playbook again. Both scripts work from any folder. The playbook asks for your macOS password once and uses it for every step that needs `sudo`, including apps whose installer is a `.pkg`.
 
-The playbook isn't very robust about environment variables and shell setup. On a fresh machine you may need to run it, open a new terminal and run it again, a few times, until everything succeeds.
+Any arguments to `bin/apply` are passed on to `ansible-playbook`. For example, to pick up where a run stopped:
+
+```sh
+bin/apply --start-at-task "Install VS Code extensions"
+```
+
+If an app or App Store install fails, the run carries on and lists what failed at the end.
 
 ## What's installed
 
-`ansible_osx.yml` is the full list. In short:
+`ansible_osx.yml` has the full lists in its `vars` section. In short:
 
 - **Homebrew**, with `/opt/homebrew/bin` added to the system path
-- **Apps (Homebrew casks):** browsers (Brave, Chrome, Edge, Zen), Docker Desktop, Lens, Postman, Bruno, Sequel Ace, Cyberduck, ngrok, Visual Studio Code, Ghostty, Warp, Claude, Ollama, Raycast, Alfred, Notion, Obsidian, Microsoft Office and Teams, Zoom, Discord, Signal, Figma, GIMP, OBS, HandBrake, VLC, Spotify, and more
-- **Command line tools (Homebrew formulae):** Azure CLI, Helm, kubectx, cloudflared, Trivy, nmap, Go, OpenJDK 17, mise, pnpm, Yarn, Neovim, tmux, fzf, ripgrep, direnv, ImageMagick, ffmpeg, VPN tools (OpenVPN, openconnect, WireGuard), dnsmasq, and build dependencies (autoconf, automake, libtool, openssl, readline, zlib and so on)
-- **Mac App Store apps, via `mas`:** Xcode, Magnet, Toggl Track, Microsoft Remote Desktop, WireGuard, Keynote, Numbers, Pages
+- **Apps (Homebrew casks):** browsers (Brave, Chrome, Edge, Zen), Docker Desktop, Lens, Postman, Bruno, Sequel Ace, Cyberduck, ngrok, Azure CLI, Visual Studio Code, Ghostty, Warp, Claude, Ollama, Raycast, Notion, Obsidian, Microsoft Office and Teams, Zoom, Discord, Signal, Figma, GIMP, OBS, HandBrake, VLC, Spotify, Logi Options+, and more
+- **Command line tools (Homebrew formulae):** Helm, kubectx, cloudflared, Trivy, nmap, Go, OpenJDK 17, mise, pnpm, Yarn, Neovim, tmux, fzf, ripgrep, direnv, ImageMagick, ffmpeg, VPN tools (OpenVPN, openconnect, WireGuard), dnsmasq, and more
+- **Mac App Store apps, via `mas`:** Xcode (with its license accepted), Magnet, Toggl Track, Windows App (formerly Microsoft Remote Desktop), WireGuard
 - **Zsh** from Homebrew as the default shell, with Oh My Zsh and a `.zshrc` from `templates/.zshrc.j2`
 - **Visual Studio Code** settings from `templates/vscode-settings.json.j2`, plus a set of extensions
 - **Node.js 24** via mise, set as the global default, plus the npm packages `pa11y` and `pa11y-ci` installed globally through mise
@@ -34,6 +45,7 @@ The playbook isn't very robust about environment variables and shell setup. On a
 
 ## Customising
 
-Change what gets installed by editing the lists in `ansible_osx.yml`. Shell and editor configuration lives in `templates/`.
+Change what gets installed by editing the lists in the `vars` section of `ansible_osx.yml`. Shell and editor configuration lives in `templates/`.
 
-`.zshrc` sources `~/.zshrc.personal.before` and `~/.zshrc.personal.after` if they exist. Put machine-specific settings there so the template can be overwritten safely.
+- `.zshrc` is overwritten on every run. It loads `~/.zshrc.personal.before` and `~/.zshrc.personal.after` if they exist, so put your own settings there.
+- The VS Code settings are only written when `settings.json` doesn't exist yet, so changes you make in VS Code are kept. To bring the template up to date, copy your `settings.json` over `templates/vscode-settings.json.j2`.

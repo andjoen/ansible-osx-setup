@@ -1,10 +1,21 @@
 #!/bin/sh
-xcode-select --install
-sudo xcodebuild -license
-/usr/sbin/softwareupdate --install-rosetta
-curl https://bootstrap.pypa.io/get-pip.py -o get-pip.py
-python3 get-pip.py
-sudo pip3 install --ignore-installed ansible
-ansible-galaxy install -r requirements.yml
+# First-time setup of a new Mac: installs Rosetta, Homebrew (which also installs
+# the Xcode Command Line Tools), Ansible and the Ansible collections, then runs
+# the playbook.
+set -e
+cd "$(dirname "$0")/.."
 
-ansible-playbook -i "localhost," -c local ansible_osx.yml --ask-become-pass
+# Rosetta is still needed for Intel-only apps, such as Battle.net
+if ! /usr/bin/pgrep -q oahd; then
+  sudo /usr/sbin/softwareupdate --install-rosetta --agree-to-license
+fi
+
+if [ ! -x /opt/homebrew/bin/brew ]; then
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+brew install ansible
+ansible-galaxy collection install --upgrade -r requirements.yml
+
+exec bin/apply "$@"
