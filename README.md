@@ -37,7 +37,7 @@ If an app or App Store install fails, the run carries on and lists what failed a
 - **Mac App Store apps, via `mas`:** Xcode (with its license accepted), Magnet, Toggl Track, Windows App (formerly Microsoft Remote Desktop), WireGuard
 - **Zsh** from Homebrew as the default shell, with Oh My Zsh and a `.zshrc` from `templates/.zshrc.j2`
 - **Visual Studio Code** settings from `templates/vscode-settings.json.j2`, plus a set of extensions
-- **Node.js 24** via mise, set as the global default, plus the npm packages `pa11y` and `pa11y-ci` installed globally through mise
+- **Node.js 24 and Ruby 3.4** via mise, set as the global defaults, plus `pa11y`, `pa11y-ci` (npm) and CocoaPods (gem) installed globally through mise
 
 ## Optional: dnsmasq for local domains
 
@@ -47,5 +47,6 @@ If an app or App Store install fails, the run carries on and lists what failed a
 
 Change what gets installed by editing the lists in the `vars` section of `ansible_osx.yml`. Shell and editor configuration lives in `templates/`.
 
-- `.zshrc` is overwritten on every run. It loads `~/.zshrc.personal.before` and `~/.zshrc.personal.after` if they exist, so put your own settings there.
+- `.zshrc` is overwritten on every run. It loads `~/.zshrc.personal.before` (before Oh My Zsh) and `~/.zshrc.personal.after` (last, so it can override anything) if they exist, so put your own settings there. Keep machine- or customer-specific things, like aliases for customer servers, in those files: this repository is public.
+- Keep shell startup fast: install runtimes with mise rather than nvm, pyenv or RVM, which each add around half a second to every new terminal tab.
 - The VS Code settings are only written when `settings.json` doesn't exist yet, so changes you make in VS Code are kept. To bring the template up to date, copy your `settings.json` over `templates/vscode-settings.json.j2`.

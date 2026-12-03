@@ -152,11 +152,18 @@
       - xdebug.php-debug
       - zhuangtongfa.material-theme
 
-    node_version: 24
+    # Runtimes installed with mise and set as the global default
+    mise_runtimes:
+      - node@24
+      - ruby@3.4
 
-    npm_packages:
-      - pa11y
-      - pa11y-ci
+    # Global packages installed through mise; they need the runtimes above.
+    # pa11y 10 and pa11y-ci 5 pull in chromium-bidi releases that fail mise's
+    # supply-chain trust check (no publish provenance), so stay on 9 and 4 for now.
+    mise_packages:
+      - npm:pa11y@9
+      - npm:pa11y-ci@4
+      - gem:cocoapods
 
   tasks:
     - name: Install Homebrew
@@ -249,18 +256,21 @@
       ansible.builtin.command: >-
         code {{ vscode_extensions | map('regex_replace', '^', '--install-extension ') | join(' ') }}
 
-    - name: Install Node.js with mise and make it the default
-      ansible.builtin.command: mise use --global node@{{ node_version }}
+    - name: Install Node.js and Ruby with mise and make them the default
+      ansible.builtin.command: mise use --global {{ mise_runtimes | join(' ') }}
 
-    - name: Install global npm packages with mise
-      ansible.builtin.command: >-
-        mise use --global {{ npm_packages | map('regex_replace', '^', 'npm:') | join(' ') }}
+    - name: Install global npm packages and gems with mise
+      ansible.builtin.command: mise use --global {{ mise_packages | join(' ') }}
+      register: mise_packages_result
+      ignore_errors: true
 
     - name: List what failed to install
       ansible.builtin.debug:
         msg:
           casks: "{{ cask_results.results | selectattr('failed', 'defined') | selectattr('failed') | map(attribute='item') | list }}"
           app_store: "{{ mas_results.results | selectattr('failed', 'defined') | selectattr('failed') | map(attribute='item.name') | list }}"
+          mise_packages: "{{ mise_packages_result.stderr_lines | default([]) | select('search', '✗|caused by') | list if mise_packages_result is failed else [] }}"
       when: >-
         (cask_results.results | selectattr('failed', 'defined') | selectattr('failed') | list | length > 0) or
-        (mas_results.results | selectattr('failed', 'defined') | selectattr('failed') | list | length > 0)
+        (mas_results.results | selectattr('failed', 'defined') | selectattr('failed') | list | length > 0) or
+        (mise_packages_result is failed)
