@@ -90,9 +90,9 @@
           'libyaml',
           'libzip',
           'mas',
+          'mise',
           'neovim',
           'nmap',
-          'nvm',
           'ollama',
           'openconnect',
           'openjdk@17',
@@ -213,18 +213,10 @@
         - zhuangtongfa.material-theme
 
     - name: Install default node.js version
-      shell: |
-        export NVM_DIR="$HOME/.nvm"
-        mkdir -p "$NVM_DIR"
-        . /opt/homebrew/opt/nvm/nvm.sh
-        nvm install 24
-        nvm alias default 24
+      shell: mise use --global node@24
 
     - name: Install global npm packages
-      shell: |
-        export NVM_DIR="$HOME/.nvm"
-        . /opt/homebrew/opt/nvm/nvm.sh
-        npm install -g {{ item }}
+      shell: mise use --global npm:{{ item }}
       with_items:
         - pa11y
         - pa11y-ci

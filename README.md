@@ -22,11 +22,11 @@ The playbook isn't very robust about environment variables and shell setup. On a
 
 - **Homebrew**, with `/opt/homebrew/bin` added to the system path
 - **Apps (Homebrew casks):** browsers (Brave, Chrome, Edge, Zen), Docker Desktop, Lens, Postman, Bruno, Sequel Ace, Cyberduck, ngrok, Visual Studio Code, Ghostty, Warp, Claude, Ollama, Raycast, Alfred, Notion, Obsidian, Microsoft Office and Teams, Zoom, Discord, Signal, Figma, GIMP, OBS, HandBrake, VLC, Spotify, and more
-- **Command line tools (Homebrew formulae):** Azure CLI, Helm, kubectx, cloudflared, Trivy, nmap, Go, OpenJDK 17, nvm, pnpm, Yarn, Neovim, tmux, fzf, ripgrep, direnv, ImageMagick, ffmpeg, VPN tools (OpenVPN, openconnect, WireGuard), dnsmasq, and build dependencies (autoconf, automake, libtool, openssl, readline, zlib and so on)
+- **Command line tools (Homebrew formulae):** Azure CLI, Helm, kubectx, cloudflared, Trivy, nmap, Go, OpenJDK 17, mise, pnpm, Yarn, Neovim, tmux, fzf, ripgrep, direnv, ImageMagick, ffmpeg, VPN tools (OpenVPN, openconnect, WireGuard), dnsmasq, and build dependencies (autoconf, automake, libtool, openssl, readline, zlib and so on)
 - **Mac App Store apps, via `mas`:** Xcode, Magnet, Toggl Track, Microsoft Remote Desktop, WireGuard, Keynote, Numbers, Pages
 - **Zsh** from Homebrew as the default shell, with Oh My Zsh and a `.zshrc` from `templates/.zshrc.j2`
 - **Visual Studio Code** settings from `templates/vscode-settings.json.j2`, plus a set of extensions
-- **Node.js 24** via nvm, set as the default, plus the global npm packages `pa11y` and `pa11y-ci`
+- **Node.js 24** via mise, set as the global default, plus the npm packages `pa11y` and `pa11y-ci` installed globally through mise
 
 ## Optional: dnsmasq for local domains
 
