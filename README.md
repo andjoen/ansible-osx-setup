@@ -1,34 +1,39 @@
-# MacOS Setup with Ansible
+# macOS Setup with Ansible
 
-This repository contains an Ansible configuration for setting up a Mac from scratch. It's primary purpose is setting up a new Mac from scratch, but I endeavor to also use it for adding new software as I go so that it remains up to date. At the moment it's being used for setting up M1 based Macs running MacOS Monterey.
+An Ansible playbook for setting up an Apple Silicon Mac from scratch. I also use it to record new software as I install it, so the playbook stays a list of what's on my Mac.
 
-## Getting Started
+## Getting started
 
-There's a simple shell script in `bin/bootstrap` which will perform the initial steps of:
+`bin/bootstrap` does the first-time setup:
 
-1. Installing Xcode
-2. Installing Ansible
-3. Fetching required Ansible roles and collections
+1. Installs the Xcode command line tools and accepts the Xcode license
+2. Installs Rosetta
+3. Installs pip and Ansible
+4. Fetches the required Ansible collections and roles (`requirements.yml`)
+5. Runs the main playbook, `ansible_osx.yml`
 
-And then runs the main playbook `ansible_osx.yml`.
+After that, run `bin/apply` to apply the playbook again without the setup steps. Both scripts ask for your password, because some tasks need `sudo`.
 
-For future updates, `bin/apply` can be used to run just the Ansible playbook without the setup commands.
-
-It's important to note that this isn't designed to be particularly robust, particularly when it comes to required env vars, it may be required to run this. Then close the terminal and open it again and re-run and then repeat this process a few times.
+The playbook isn't very robust about environment variables and shell setup. On a fresh machine you may need to run it, open a new terminal and run it again, a few times, until everything succeeds.
 
 ## What's installed
 
-The easiest way to understand what's installed is to read the contents of `ansible_osx.yml`, this configuration is fairly specific to the range of development I do personally, but may serve as a useful starting point for others. The core components are:
+`ansible_osx.yml` is the full list. In short:
 
-- ZSH + Oh My Zsh as the primary shell
-- Homebrew for package management
-- ASDF for version management (along with plugins and default versions for ruby, python, javascript, elixir and erlang)
-- Virtualbox, Vagrant and Docker
-- VSCode + default plugins and configuration
-- A selection of Android SDK's
-- Lots of other tools and utilities
+- **Homebrew**, with `/opt/homebrew/bin` added to the system path
+- **Apps (Homebrew casks):** browsers (Brave, Chrome, Edge, Zen), Docker Desktop, Lens, Postman, Bruno, Sequel Ace, Cyberduck, ngrok, Visual Studio Code, Ghostty, Warp, Claude, Ollama, Raycast, Alfred, Notion, Obsidian, Microsoft Office and Teams, Zoom, Discord, Signal, Figma, GIMP, OBS, HandBrake, VLC, Spotify, and more
+- **Command line tools (Homebrew formulae):** Azure CLI, Helm, kubectx, cloudflared, Trivy, nmap, Go, OpenJDK 17, nvm, pnpm, Yarn, Neovim, tmux, fzf, ripgrep, direnv, ImageMagick, ffmpeg, VPN tools (OpenVPN, openconnect, WireGuard), dnsmasq, and build dependencies (autoconf, automake, libtool, openssl, readline, zlib and so on)
+- **Mac App Store apps, via `mas`:** Xcode, Magnet, Toggl Track, Microsoft Remote Desktop, WireGuard, Keynote, Numbers, Pages
+- **Zsh** from Homebrew as the default shell, with Oh My Zsh and a `.zshrc` from `templates/.zshrc.j2`
+- **Visual Studio Code** settings from `templates/vscode-settings.json.j2`, plus a set of extensions
+- **Node.js 24** via nvm, set as the default, plus the global npm packages `pa11y` and `pa11y-ci`
+
+## Optional: dnsmasq for local domains
+
+`roles/dnsmasq` configures dnsmasq and adds a resolver in `/etc/resolver/` so local development domains resolve to your machine. The main playbook doesn't run this role. To use it, add it to `ansible_osx.yml` and then start dnsmasq with `sudo brew services start dnsmasq`.
 
 ## Customising
 
-Everything can be customised by editing `ansible_osx.yml`.
+Change what gets installed by editing the lists in `ansible_osx.yml`. Shell and editor configuration lives in `templates/`.
 
+`.zshrc` sources `~/.zshrc.personal.before` and `~/.zshrc.personal.after` if they exist. Put machine-specific settings there so the template can be overwritten safely.
