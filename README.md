@@ -32,7 +32,7 @@ If an app or App Store install fails, the run carries on and lists what failed a
 `ansible_osx.yml` has the full lists in its `vars` section. In short:
 
 - **Homebrew**, with `/opt/homebrew/bin` added to the system path
-- **Apps (Homebrew casks):** browsers (Brave, Chrome, Edge, Zen), Docker Desktop, Lens, Postman, Bruno, Sequel Ace, Cyberduck, ngrok, Azure CLI, Visual Studio Code, Ghostty, Warp, Claude, Ollama, Raycast, Notion, Obsidian, Microsoft Office and Teams, Zoom, Discord, Signal, Figma, GIMP, OBS, HandBrake, VLC, Spotify, Logi Options+, and more
+- **Apps (Homebrew casks):** browsers (Brave, Chrome, Edge, Zen), Docker Desktop, Lens, Postman, Bruno, Sequel Ace, Cyberduck, ngrok, Azure CLI, Visual Studio Code, Ghostty, Warp, Rex, Claude, Ollama, Raycast, Notion, Obsidian, Microsoft Office and Teams, Zoom, Discord, Signal, Figma, GIMP, OBS, HandBrake, VLC, Spotify, Logi Options+, and more
 - **Command line tools (Homebrew formulae):** Helm, kubectx, cloudflared, Trivy, nmap, Go, OpenJDK 17, mise, pnpm, Yarn, Neovim, tmux, fzf, ripgrep, direnv, ImageMagick, ffmpeg, VPN tools (OpenVPN, openconnect, WireGuard), dnsmasq, and more
 - **Mac App Store apps, via `mas`:** Xcode (with its license accepted), Magnet, Toggl Track, Windows App (formerly Microsoft Remote Desktop), WireGuard
 - **Zsh** from Homebrew as the default shell, with Oh My Zsh and a `.zshrc` from `templates/.zshrc.j2`
