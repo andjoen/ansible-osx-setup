@@ -69,6 +69,7 @@
       - dnsmasq
       - ffmpeg
       - fzf
+      - git
       - gnu-time
       - gnupg
       - helm
@@ -184,6 +185,13 @@
         name: "{{ homebrew_formulae }}"
         state: present
         update_homebrew: true
+
+    # Apple's git sets this in its own config file, which Homebrew's git doesn't read
+    - name: Make main the default branch name for new repositories
+      community.general.git_config:
+        name: init.defaultBranch
+        value: main
+        scope: global
 
     # One cask per loop item, so a single failing app doesn't stop the rest.
     # Failures are listed at the end of the run.

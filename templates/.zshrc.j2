@@ -11,6 +11,11 @@ ZSH_DISABLE_COMPFIX=true
 
 export LC_CTYPE=en_US.UTF-8
 
+# Homebrew before the system folders, so its tools win over the ones macOS ships
+# (git, python3, openssl, bash). /etc/paths only adds it at the end. Apple's
+# /usr/bin/git also adds up to 0.3 s to startup, since Oh My Zsh calls it.
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
+
 # Tools installed in the home folder (e.g. Claude Code in ~/.local/bin)
 export PATH="$HOME/.local/bin:$PATH"
 export DOTNET_ROOT="$HOME/.dotnet"
