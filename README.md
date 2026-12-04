@@ -37,7 +37,7 @@ If an app or App Store install fails, the run carries on and lists what failed a
 - **Mac App Store apps, via `mas`:** Xcode (with its license accepted), Magnet, Toggl Track, Windows App (formerly Microsoft Remote Desktop), WireGuard
 - **Zsh** from Homebrew as the default shell, with Oh My Zsh and a `.zshrc` from `templates/.zshrc.j2`
 - **Visual Studio Code** settings from `templates/vscode-settings.json.j2`, plus a set of extensions
-- **Node.js 24 and Ruby 3.4** via mise, set as the global defaults, plus `pa11y`, `pa11y-ci` (npm) and CocoaPods (gem) installed globally through mise
+- **Node.js 24 and Ruby 3.4** via mise, set as the global defaults, plus `pa11y` and `pa11y-ci` (npm) installed globally through mise
 
 ## Optional: dnsmasq for local domains
 

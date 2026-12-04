@@ -163,7 +163,6 @@
     mise_packages:
       - npm:pa11y@9
       - npm:pa11y-ci@4
-      - gem:cocoapods
 
   tasks:
     - name: Install Homebrew
