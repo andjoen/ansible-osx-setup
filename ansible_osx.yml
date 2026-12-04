@@ -154,7 +154,7 @@
 
     # Runtimes installed with mise and set as the global default
     mise_runtimes:
-      - node@24
+      - node@26
       - ruby@3.4
 
     # Global packages installed through mise; they need the runtimes above.
