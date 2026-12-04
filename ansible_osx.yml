@@ -71,7 +71,6 @@
       - fzf
       - gnu-time
       - gnupg
-      - go
       - helm
       - htop
       - imagemagick
@@ -156,6 +155,7 @@
     mise_runtimes:
       - node@26
       - ruby@3.4
+      - go@1.27
 
     # Global packages installed through mise; they need the runtimes above.
     # pa11y 10 and pa11y-ci 5 pull in chromium-bidi releases that fail mise's
@@ -255,7 +255,7 @@
       ansible.builtin.command: >-
         code {{ vscode_extensions | map('regex_replace', '^', '--install-extension ') | join(' ') }}
 
-    - name: Install Node.js and Ruby with mise and make them the default
+    - name: Install Node.js, Ruby and Go with mise and make them the default
       ansible.builtin.command: mise use --global {{ mise_runtimes | join(' ') }}
 
     - name: Install global npm packages and gems with mise
